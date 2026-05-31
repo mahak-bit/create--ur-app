@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Créateur — Content Planning Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --nude-50:#fdf8f5;--nude-100:#f9efe8;--nude-200:#f2ddd0;--nude-300:#e8c9b7;--nude-400:#d9aa90;
+  --pink-50:#fef0f3;--pink-100:#fcd9e2;--pink-200:#f9b3c4;--pink-300:#f285a3;--pink-400:#e85d84;--pink-500:#d43d6a;
+  --rose-50:#fff1f1;--rose-100:#ffdde0;--rose-200:#ffb8be;
+  --mauve:#c9a0b4;--blush:#e8c4cf;--caramel:#c4906e;--clay:#b87560;
+  --text-dark:#3d2b2b;--text-mid:#7a5c5c;--text-light:#b8968b;--text-muted:#d4b5aa;
+  --surface:#fff9f7;--card:#ffffff;--border:#f0ddd5;
+  --success:#6db98a;--success-bg:#e8f7ee;
+}
+html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(--nude-50);color:var(--text-dark)}
+.serif{font-family:'Playfair Display',serif}
+
+/* ── SHELL ── */
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:230px;flex-shrink:0;background:var(--card);
+  border-right:1.5px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;
+  transition:width .25s
+}
+.brand{padding:22px 18px 14px;border-bottom:1.5px solid var(--border)}
+.brand-logo{display:flex;align-items:center;gap:10px}
+.brand-dot{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--pink-300),var(--pink-500));display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-family:'Playfair Display',serif;font-weight:700}
+.brand-name{font-family:'Playfair Display',serif;font-size:21px;color:var(--pink-500);font-weight:700;letter-spacing:-.3px}
+.brand-sub{font-size:9.5px;color:var(--text-muted);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+.nav-section{padding:14px 16px 4px;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);font-weight:600}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 14px;
+  border-radius:11px;cursor:pointer;margin:2px 10px;
+  font-size:13.5px;color:var(--text-mid);
+  transition:all .15s;border:none;background:none;
+  width:calc(100% - 20px);text-align:left;font-family:'Plus Jakarta Sans',sans-serif;
+}
+.nav-item:hover{background:var(--nude-100);color:var(--text-dark)}
+.nav-item.active{background:linear-gradient(135deg,var(--pink-100),var(--nude-200));color:var(--pink-500);font-weight:600}
+.nav-item .ti{font-size:16px;opacity:.8}
+.nav-badge{margin-left:auto;background:var(--pink-400);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.header{
+  height:62px;flex-shrink:0;
+  background:var(--card);border-bottom:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 28px
+}
+.hdr-left{display:flex;align-items:center;gap:14px}
+.hdr-title{font-family:'Playfair Display',serif;font-size:17px;color:var(--text-dark);font-style:italic}
+.hdr-date{font-size:11.5px;color:var(--text-light);background:var(--nude-100);padding:3px 10px;border-radius:20px}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:22px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s}
+.btn-primary{background:linear-gradient(135deg,var(--pink-400),var(--pink-500));color:#fff;box-shadow:0 2px 12px rgba(212,61,106,.25)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(212,61,106,.3)}
+.btn-ghost{background:var(--nude-100);color:var(--text-mid);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--nude-200)}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--pink-300),var(--mauve));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;cursor:pointer}
+
+.content{flex:1;overflow-y:auto;padding:28px;background:var(--nude-50)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--nude-300);border-radius:4px}
+
+/* ── TYPOGRAPHY ── */
+.view-title{font-family:'Playfair Display',serif;font-size:26px;color:var(--text-dark);margin-bottom:4px;line-height:1.2}
+.view-sub{font-size:12.5px;color:var(--text-light);margin-bottom:22px}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:20px}
+.card-title{font-family:'Playfair Display',serif;font-size:15px;color:var(--text-dark);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title-action{font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;color:var(--pink-400);font-weight:500;cursor:pointer;white-space:nowrap}
+.card-title-action:hover{text-decoration:underline}
+
+/* ── STAT STRIP ── */
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat-card{
+  background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:18px;
+  position:relative;overflow:hidden;
+}
+.stat-card::after{content:'';position:absolute;top:-10px;right:-10px;width:70px;height:70px;border-radius:50%;opacity:.12}
+.stat-card:nth-child(1)::after{background:var(--pink-400)}
+.stat-card:nth-child(2)::after{background:var(--caramel)}
+.stat-card:nth-child(3)::after{background:var(--mauve)}
+.stat-card:nth-child(4)::after{background:var(--rose-200)}
+.stat-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:12px}
+.si-pink{background:var(--pink-100);color:var(--pink-500)}
+.si-nude{background:var(--nude-200);color:var(--caramel)}
+.si-mauve{background:#f3eaf0;color:var(--mauve)}
+.si-rose{background:var(--rose-100);color:#d44}
+.stat-label{font-size:11px;color:var(--text-light);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.stat-value{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--text-dark);line-height:1}
+.stat-change{font-size:11.5px;margin-top:6px;display:flex;align-items:center;gap:4px}
+.up{color:var(--success)}.dn{color:var(--clay)}
+
+/* ── TRACKER ROWS ── */
+.tracker-row{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1.5px solid var(--border)}
+.tracker-row:last-child{border-bottom:none}
+.tracker-thumb{width:38px;height:38px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px}
+.thumb-ig{background:var(--pink-100)}.thumb-yt{background:#fff0e8}
+.tracker-info{flex:1;min-width:0}
+.tracker-title{font-size:13.5px;font-weight:500;color:var(--text-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tracker-sub{font-size:11px;color:var(--text-light);margin-top:2px}
+.status-pill{font-size:10.5px;font-weight:600;padding:4px 12px;border-radius:20px;flex-shrink:0;white-space:nowrap}
+.s-live{background:var(--success-bg);color:var(--success)}
+.s-sched{background:var(--nude-100);color:var(--caramel)}
+.s-draft{background:var(--pink-50);color:var(--pink-500)}
+.s-idea{background:var(--nude-200);color:var(--text-mid)}
+
+/* ── GOAL BARS ── */
+.goal-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1.5px solid var(--border)}
+.goal-item:last-child{border-bottom:none}
+.goal-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.gi-pink{background:var(--pink-100);color:var(--pink-500)}.gi-nude{background:var(--nude-200);color:var(--caramel)}
+.goal-label{font-size:13px;font-weight:500;color:var(--text-dark);flex:1}
+.goal-pct{font-size:11.5px;color:var(--text-light);white-space:nowrap}
+.pbar-wrap{width:90px;height:6px;background:var(--nude-200);border-radius:3px;overflow:hidden;flex-shrink:0}
+.pbar-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.fill-pink{background:linear-gradient(90deg,var(--pink-300),var(--pink-500))}
+.fill-nude{background:linear-gradient(90deg,var(--nude-300),var(--caramel))}
+
+/* ── CALENDAR ── */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-nav{display:flex;gap:8px}
+.cal-nav-btn{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--border);background:var(--card);color:var(--text-mid);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px}
+.cal-nav-btn:hover{background:var(--nude-100);border-color:var(--pink-300)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-day-hd{text-align:center;font-size:10px;color:var(--text-muted);padding:5px 0;letter-spacing:.07em;text-transform:uppercase;font-weight:600}
+.cal-cell{min-height:64px;border-radius:11px;border:1.5px solid var(--border);padding:7px;font-size:11px;background:var(--surface);cursor:pointer;transition:all .15s}
+.cal-cell:hover{border-color:var(--pink-300);background:var(--pink-50)}
+.cal-cell.today{border-color:var(--pink-400);background:var(--pink-50)}
+.cal-cell.empty{background:transparent;border-color:transparent;cursor:default}
+.cal-dn{font-size:12px;font-weight:600;color:var(--text-mid);margin-bottom:4px}
+.cal-cell.today .cal-dn{color:var(--pink-500)}
+.cal-pill{font-size:9px;display:block;border-radius:5px;padding:2px 5px;margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill-ig{background:var(--pink-100);color:var(--pink-500)}
+.pill-yt{background:#fff0e8;color:var(--clay)}
+.pill-draft{background:var(--nude-100);color:var(--text-mid)}
+
+/* ── IDEAS ── */
+.idea-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.idea-card{border-radius:14px;padding:16px;cursor:pointer;border:1.5px solid transparent;transition:all .18s}
+.idea-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(200,120,140,.12)}
+.idea-ig{background:linear-gradient(135deg,var(--pink-50),var(--rose-50));border-color:var(--pink-200)}
+.idea-yt{background:linear-gradient(135deg,#fff8f5,#fff3ee);border-color:var(--nude-300)}
+.idea-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.idea-title{font-size:13.5px;font-weight:600;color:var(--text-dark);line-height:1.4;margin-bottom:8px}
+.idea-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag{font-size:9.5px;padding:3px 8px;border-radius:20px;font-weight:700;letter-spacing:.04em}
+.tag-ig{background:var(--pink-100);color:var(--pink-500)}
+.tag-yt{background:#ffe8df;color:var(--clay)}
+.tag-type{background:var(--nude-100);color:var(--text-mid)}
+.tag-saved{background:#e8f7ee;color:var(--success)}
+.idea-score{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--pink-400)}
+
+/* ── ANALYTICS ── */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chart-wrap{position:relative;width:100%;height:190px}
+
+/* ── MILESTONE ── */
+.milestone-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1.5px solid var(--border)}
+.milestone-row:last-child{border-bottom:none}
+.m-check{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.m-done{background:var(--pink-400);color:#fff}
+.m-todo{background:var(--nude-200);color:var(--text-muted);border:2px solid var(--nude-300)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:4px;margin-bottom:18px;background:var(--nude-100);padding:4px;border-radius:12px;width:fit-content}
+.tab{padding:7px 16px;border-radius:9px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text-mid);border:none;background:none;font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s}
+.tab.active{background:var(--card);color:var(--pink-500);font-weight:600;box-shadow:0 1px 6px rgba(200,100,130,.15)}
+.tab:hover:not(.active){background:var(--nude-200)}
+
+/* ── PLATFORM BADGE ── */
+.plat-ig{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:var(--pink-500);background:var(--pink-50);border-radius:7px;padding:3px 8px}
+.plat-yt{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;color:var(--clay);background:#fff0e8;border-radius:7px;padding:3px 8px}
+
+/* ── PROFILE CARD ── */
+.profile-strip{margin-top:auto;padding:14px;border-top:1.5px solid var(--border)}
+
+/* ── ADD IDEA FORM ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(61,43,43,.45);display:flex;align-items:center;justify-content:center;z-index:999;backdrop-filter:blur(3px)}
+.modal{background:var(--card);border-radius:20px;padding:28px;width:100%;max-width:460px;border:1.5px solid var(--border)}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:18px;color:var(--text-dark)}
+.form-label{display:block;font-size:11px;font-weight:600;color:var(--text-light);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.form-input{width:100%;background:var(--nude-50);border:1.5px solid var(--border);border-radius:10px;padding:10px 13px;color:var(--text-dark);font-size:13.5px;outline:none;font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .15s}
+.form-input:focus{border-color:var(--pink-300)}
+.form-row{margin-bottom:14px}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+@media(max-width:900px){
+  .sidebar{width:64px}
+  .brand-name,.brand-sub,.nav-section,.nav-item span:not(.ti),.nav-badge,.profile-strip > div > div{display:none}
+  .nav-item{justify-content:center;padding:10px;margin:2px 6px;width:calc(100% - 12px)}
+  .stat-strip{grid-template-columns:1fr 1fr}
+  .analytics-grid,.idea-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .stat-strip{grid-template-columns:1fr}
+  .hdr-date{display:none}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ════ SIDEBAR ════ -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">
+      <div class="brand-dot">C</div>
+      <div>
+        <div class="brand-name">Créateur</div>
+        <div class="brand-sub">Content Studio</div>
+      </div>
+    </div>
+  </div>
+
+  <nav style="padding:8px 0 12px;flex:1">
+    <div class="nav-section">Workspace</div>
+    <button class="nav-item active" onclick="showView('dashboard',this)">
+      <i class="ti ti-layout-dashboard"></i><span>Dashboard</span>
+    </button>
+    <button class="nav-item" onclick="showView('calendar',this)">
+      <i class="ti ti-calendar"></i><span>Calendar</span>
+    </button>
+    <button class="nav-item" onclick="showView('ideas',this)">
+      <i class="ti ti-bulb"></i><span>Idea Vault</span><span class="nav-badge">12</span>
+    </button>
+    <button class="nav-item" onclick="showView('tracker',this)">
+      <i class="ti ti-checks"></i><span>Post Tracker</span>
+    </button>
+
+    <div class="nav-section" style="margin-top:8px">Insights</div>
+    <button class="nav-item" onclick="showView('analytics',this)">
+      <i class="ti ti-chart-bar"></i><span>Analytics</span>
+    </button>
+    <button class="nav-item" onclick="showView('goals',this)">
+      <i class="ti ti-target"></i><span>Goal Tracking</span>
+    </button>
+
+    <div class="nav-section" style="margin-top:8px">Account</div>
+    <button class="nav-item" onclick="">
+      <i class="ti ti-settings"></i><span>Settings</span>
+    </button>
+  </nav>
+
+  <div class="profile-strip">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="avatar" style="flex-shrink:0">SC</div>
+      <div>
+        <div style="font-size:12.5px;font-weight:600;color:var(--text-dark)">Sofia Chen</div>
+        <div style="font-size:10px;color:var(--text-light)">Pro · 3 platforms</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px">
+      <span class="plat-ig"><i class="ti ti-brand-instagram" style="font-size:11px"></i>IG</span>
+      <span class="plat-yt"><i class="ti ti-brand-youtube" style="font-size:11px"></i>YT</span>
+      <span style="font-size:10px;background:var(--nude-100);color:var(--text-light);padding:3px 8px;border-radius:7px;font-weight:600">TK</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ════ MAIN ════ -->
+<div class="main">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="hdr-left">
+      <div class="hdr-title" id="hdr-title">Good morning, Sofia ✦</div>
+      <div class="hdr-date" id="hdr-date"></div>
+    </div>
+    <div class="hdr-right">
+      <button class="btn btn-ghost" style="position:relative">
+        <i class="ti ti-bell" style="font-size:15px"></i>
+        <span style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:var(--pink-400);border-radius:50%;border:2px solid var(--card)"></span>
+      </button>
+      <button class="btn btn-primary" onclick="openModal()">
+        <i class="ti ti-plus" style="font-size:14px"></i> New Content
+      </button>
+      <div class="avatar">SC</div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div id="view-dashboard">
+      <div class="view-title">Content Dashboard</div>
+      <div class="view-sub" id="dash-sub">Your creative command centre</div>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-icon si-pink"><i class="ti ti-file-text" style="font-size:16px"></i></div>
+          <div class="stat-label">Posts This Month</div>
+          <div class="stat-value">24</div>
+          <div class="stat-change up"><i class="ti ti-trending-up" style="font-size:12px"></i> +6 vs last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-nude"><i class="ti ti-eye" style="font-size:16px"></i></div>
+          <div class="stat-label">Total Reach</div>
+          <div class="stat-value">84k</div>
+          <div class="stat-change up"><i class="ti ti-trending-up" style="font-size:12px"></i> +18% this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-mauve"><i class="ti ti-heart" style="font-size:16px"></i></div>
+          <div class="stat-label">Avg Engagement</div>
+          <div class="stat-value">6.2%</div>
+          <div class="stat-change dn"><i class="ti ti-trending-down" style="font-size:12px"></i> −0.4% vs prior</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-rose"><i class="ti ti-bulb" style="font-size:16px"></i></div>
+          <div class="stat-label">Ideas Saved</div>
+          <div class="stat-value">47</div>
+          <div class="stat-change up"><i class="ti ti-spark" style="font-size:12px"></i> 12 untouched</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:14px">
+        <div class="card">
+          <div class="card-title">Upcoming Posts <span class="card-title-action" onclick="showView('tracker',null)">View all →</span></div>
+          <div id="dash-upcoming"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Monthly Goals <span class="card-title-action" onclick="showView('goals',null)">View all →</span></div>
+          <div id="dash-goals"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Engagement This Week <span style="font-size:11px;color:var(--text-light);font-family:'Plus Jakarta Sans',sans-serif;font-weight:400">IG + YT combined</span></div>
+        <div class="chart-wrap" style="height:170px">
+          <canvas id="dashChart" role="img" aria-label="Line chart showing daily engagement this week">Mon 4.1%, Tue 5.8%, Wed 6.2%, Thu 4.9%, Fri 7.1%, Sat 6.8%, Sun 6.2%</canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CALENDAR ══ -->
+    <div id="view-calendar" style="display:none">
+      <div class="view-title">Content Calendar</div>
+      <div class="view-sub">Plan, schedule, and visualise your content pipeline</div>
+
+      <div class="card">
+        <div class="cal-header">
+          <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--text-dark)" id="cal-month-label">June 2025</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="display:flex;gap:10px">
+              <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-mid)"><span style="width:9px;height:9px;border-radius:50%;background:var(--pink-400);display:inline-block"></span>Instagram</span>
+              <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-mid)"><span style="width:9px;height:9px;border-radius:50%;background:var(--caramel);display:inline-block"></span>YouTube</span>
+              <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-mid)"><span style="width:9px;height:9px;border-radius:50%;background:var(--blush);display:inline-block"></span>Draft</span>
+            </div>
+            <div class="cal-nav">
+              <button class="cal-nav-btn">&#8249;</button>
+              <button class="cal-nav-btn">&#8250;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cal-grid" style="margin-bottom:8px">
+          <div class="cal-day-hd">Mon</div><div class="cal-day-hd">Tue</div><div class="cal-day-hd">Wed</div>
+          <div class="cal-day-hd">Thu</div><div class="cal-day-hd">Fri</div><div class="cal-day-hd">Sat</div><div class="cal-day-hd">Sun</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+    </div>
+
+    <!-- ══ IDEAS ══ -->
+    <div id="view-ideas" style="display:none">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:4px">
+        <div>
+          <div class="view-title">Idea Vault</div>
+          <div class="view-sub" style="margin-bottom:0">Capture, score &amp; develop your best content ideas</div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:4px" onclick="openModal()"><i class="ti ti-plus" style="font-size:14px"></i> Add Idea</button>
+      </div>
+
+      <div class="tabs" style="margin-top:16px">
+        <button class="tab active" onclick="filterIdeas('all',this)">All</button>
+        <button class="tab" onclick="filterIdeas('ig',this)">Instagram</button>
+        <button class="tab" onclick="filterIdeas('yt',this)">YouTube</button>
+        <button class="tab" onclick="filterIdeas('saved',this)">Saved ♡</button>
+      </div>
+
+      <div class="idea-grid" id="idea-grid"></div>
+    </div>
+
+    <!-- ══ TRACKER ══ -->
+    <div id="view-tracker" style="display:none">
+      <div class="view-title">Post Tracker</div>
+      <div class="view-sub">Every piece of content — one organised view</div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="filterTracker('all',this)">All Posts</button>
+        <button class="tab" onclick="filterTracker('ig',this)">Instagram</button>
+        <button class="tab" onclick="filterTracker('yt',this)">YouTube</button>
+        <button class="tab" onclick="filterTracker('draft',this)">Drafts</button>
+        <button class="tab" onclick="filterTracker('live',this)">Live</button>
+      </div>
+
+      <div class="card"><div id="tracker-list"></div></div>
+    </div>
+
+    <!-- ══ ANALYTICS ══ -->
+    <div id="view-analytics" style="display:none">
+      <div class="view-title">Analytics</div>
+      <div class="view-sub">Performance insights across all your platforms</div>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-icon si-pink"><i class="ti ti-eye" style="font-size:16px"></i></div>
+          <div class="stat-label">Impressions</div>
+          <div class="stat-value">412k</div>
+          <div class="stat-change up">↑ 22% this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-nude"><i class="ti ti-user-plus" style="font-size:16px"></i></div>
+          <div class="stat-label">Profile Visits</div>
+          <div class="stat-value">18.4k</div>
+          <div class="stat-change up">↑ 9%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-mauve"><i class="ti ti-share" style="font-size:16px"></i></div>
+          <div class="stat-label">Saves &amp; Shares</div>
+          <div class="stat-value">7.1k</div>
+          <div class="stat-change up">↑ 31%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-rose"><i class="ti ti-users" style="font-size:16px"></i></div>
+          <div class="stat-label">New Followers</div>
+          <div class="stat-value">+2.3k</div>
+          <div class="stat-change up">↑ 14%</div>
+        </div>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="card">
+          <div class="card-title">Reach by Platform <span style="font-size:11px;color:var(--text-light);font-family:'Plus Jakarta Sans',sans-serif;font-weight:400">30 days</span></div>
+          <div class="chart-wrap"><canvas id="reachChart" role="img" aria-label="Bar chart of reach by platform over 4 weeks">IG and YT weekly reach comparison</canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Content Mix <span style="font-size:11px;color:var(--text-light);font-family:'Plus Jakarta Sans',sans-serif;font-weight:400">by format</span></div>
+          <div class="chart-wrap"><canvas id="mixChart" role="img" aria-label="Donut chart of content format breakdown">Reels 40%, Long-form 28%, Carousels 20%, Shorts 12%</canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Posting Frequency <span style="font-size:11px;color:var(--text-light);font-family:'Plus Jakarta Sans',sans-serif;font-weight:400">last 8 weeks</span></div>
+          <div class="chart-wrap"><canvas id="freqChart" role="img" aria-label="Bar chart of posts per week for 8 weeks">Week data: 3,5,4,6,7,5,8,6</canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Engagement Trend <span style="font-size:11px;color:var(--text-light);font-family:'Plus Jakarta Sans',sans-serif;font-weight:400">IG vs YT — 6 months</span></div>
+          <div class="chart-wrap"><canvas id="engChart" role="img" aria-label="Line chart comparing Instagram and YouTube engagement rates over 6 months">Comparison data Jan–Jun</canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ GOALS ══ -->
+    <div id="view-goals" style="display:none">
+      <div class="view-title">Goal Tracking</div>
+      <div class="view-sub">Set milestones, track progress, celebrate every win</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card">
+          <div class="card-title">Instagram Goals <span style="font-size:11px;color:var(--text-light);font-family:'Plus Jakarta Sans',sans-serif;font-weight:400">June 2025</span></div>
+          <div id="ig-goals"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">YouTube Goals <span style="font-size:11px;color:var(--text-light);font-family:'Plus Jakarta Sans',sans-serif;font-weight:400">June 2025</span></div>
+          <div id="yt-goals"></div>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-title">Growth Milestones <span style="font-size:11px;color:var(--text-light);font-family:'Plus Jakarta Sans',sans-serif;font-weight:400">All-time achievements</span></div>
+          <div id="milestones"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ════ ADD IDEA MODAL ════ -->
+<div class="modal-overlay" id="modal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title">✦ New Content Idea</div>
+    <div class="form-row">
+      <label class="form-label">Title</label>
+      <input class="form-input" id="idea-title-input" type="text" placeholder="e.g. Morning routine GRWM — skincare edition">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-row">
+        <label class="form-label">Platform</label>
+        <select class="form-input" id="idea-plat-input">
+          <option value="ig">Instagram</option>
+          <option value="yt">YouTube</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Format</label>
+        <select class="form-input" id="idea-type-input">
+          <option>Reel</option><option>Carousel</option><option>Long-form</option>
+          <option>Vlog</option><option>Tutorial</option><option>Haul</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Notes (optional)</label>
+      <textarea class="form-input" id="idea-notes-input" rows="2" placeholder="Any hooks, references, or inspiration..."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveIdea()"><i class="ti ti-check" style="font-size:14px"></i> Save Idea</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ── */
+const POSTS=[
+  {thumb:'🌸',plat:'ig',title:'Skincare GRWM — dewy glass skin tutorial',date:'Jun 3, 9am',status:'s-sched',label:'Scheduled'},
+  {thumb:'▶',plat:'yt',title:'Tokyo Vlog Part 2 — hidden local gems',date:'Jun 5, 3pm',status:'s-draft',label:'Draft'},
+  {thumb:'✨',plat:'ig',title:'Minimalist desk setup — carousel tour',date:'Jun 6, 12pm',status:'s-sched',label:'Scheduled'},
+  {thumb:'▶',plat:'yt',title:'How I batch 30 days of content in one weekend',date:'Jun 8, 10am',status:'s-idea',label:'Concept'},
+  {thumb:'🌿',plat:'ig',title:'Green smoothie bowl — aesthetic recipe reel',date:'May 30',status:'s-live',label:'Live'},
+  {thumb:'▶',plat:'yt',title:'My honest camera gear review 2025',date:'May 28',status:'s-live',label:'Live'},
+  {thumb:'🎀',plat:'ig',title:'Pinterest-inspired OOTD lookbook — summer',date:'May 26',status:'s-live',label:'Live'},
+  {thumb:'▶',plat:'yt',title:'Creator burnout — an honest conversation',date:'May 22',status:'s-live',label:'Live'},
+  {thumb:'💄',plat:'ig',title:'Drugstore makeup dupe round-up',date:'May 20',status:'s-live',label:'Live'},
+  {thumb:'▶',plat:'yt',title:'Studio apartment transformation — before & after',date:'May 18',status:'s-live',label:'Live'},
+];
+
+let IDEAS=[
+  {t:'GRWM: 5am morning routine — skincare + journaling ritual',p:'ig',score:94,type:'Reel',saved:true},
+  {t:'Why I deleted social media for 30 days — what actually changed',p:'yt',score:87,type:'Long-form',saved:true},
+  {t:'Aesthetic WFH desk setup — minimalist 2025 edition',p:'ig',score:81,type:'Carousel',saved:false},
+  {t:'Productive day in my life as a full-time creator',p:'yt',score:78,type:'Vlog',saved:true},
+  {t:'6 editing tools that completely changed my Reels',p:'ig',score:72,type:'Carousel',saved:false},
+  {t:'I tested every trending audio — here are the real results',p:'ig',score:69,type:'Experiment',saved:false},
+  {t:'How I batch 30 days of content in one weekend',p:'yt',score:91,type:'Tutorial',saved:true},
+  {t:'Capsule wardrobe haul: 10 pieces, 30 outfits',p:'ig',score:65,type:'Haul',saved:false},
+  {t:'The creator economy is changing — what I actually earn',p:'yt',score:88,type:'Long-form',saved:true},
+  {t:'Aesthetic cozy night-in routine — winter edition',p:'ig',score:76,type:'Reel',saved:false},
+  {t:'Camera settings I use for every vlog (full breakdown)',p:'yt',score:83,type:'Tutorial',saved:true},
+  {t:'Trying viral Pinterest recipes for a week',p:'ig',score:74,type:'Series',saved:false},
+];
+
+const CAL_DATA={
+  2:[{t:'GRWM Reel',cls:'pill-ig'}],
+  3:[{t:'Skincare IG',cls:'pill-ig'}],
+  5:[{t:'Tokyo Vlog',cls:'pill-yt'}],
+  6:[{t:'Desk Setup',cls:'pill-ig'},{t:'Draft ✎',cls:'pill-draft'}],
+  8:[{t:'Batch Content',cls:'pill-yt'}],
+  10:[{t:'OOTD Reel',cls:'pill-ig'}],
+  12:[{t:'Q&A Video',cls:'pill-yt'}],
+  13:[{t:'Story Draft',cls:'pill-draft'}],
+  15:[{t:'Lifestyle Haul',cls:'pill-ig'}],
+  18:[{t:'Studio Tour',cls:'pill-yt'}],
+  20:[{t:'Collab Post',cls:'pill-ig'}],
+  22:[{t:'Monthly Wrap',cls:'pill-yt'},{t:'BTS Story',cls:'pill-ig'}],
+  25:[{t:'Summer Reel',cls:'pill-ig'}],
+  28:[{t:'Creator Tips',cls:'pill-yt'}],
+  30:[{t:'June Recap',cls:'pill-ig'}],
+};
+
+/* ── INIT ── */
+document.getElementById('hdr-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.getElementById('dash-sub').textContent='Your creative command centre — '+new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+
+/* ── VIEW ROUTER ── */
+const VIEWS=['dashboard','calendar','ideas','tracker','analytics','goals'];
+const TITLES={
+  dashboard:'Good morning, Sofia ✦',
+  calendar:'Content Calendar',
+  ideas:'Idea Vault',
+  tracker:'Post Tracker',
+  analytics:'Analytics',
+  goals:'Goal Tracking'
+};
+
+function showView(v,btn){
+  VIEWS.forEach(id=>document.getElementById('view-'+id).style.display=id===v?'block':'none');
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  else{
+    document.querySelectorAll('.nav-item').forEach(el=>{
+      if(el.textContent.toLowerCase().includes(v==='dashboard'?'dashboard':v==='calendar'?'calendar':v==='ideas'?'idea':v==='tracker'?'track':v==='analytics'?'analytic':'goal'))el.classList.add('active');
+    });
+  }
+  document.getElementById('hdr-title').textContent=TITLES[v]||TITLES.dashboard;
+  if(v==='analytics'&&!chartsBuilt)setTimeout(buildAnalyticsCharts,60);
+}
+
+/* ── BUILD DASHBOARD ── */
+(function buildDash(){
+  // Upcoming
+  const up=document.getElementById('dash-upcoming');
+  up.innerHTML=POSTS.slice(0,4).map(p=>`
+    <div class="tracker-row">
+      <div class="tracker-thumb ${p.plat==='ig'?'thumb-ig':'thumb-yt'}">${p.thumb}</div>
+      <div class="tracker-info">
+        <div class="tracker-title">${p.title}</div>
+        <div class="tracker-sub">${p.plat==='ig'?'Instagram':'YouTube'} · ${p.date}</div>
+      </div>
+      <span class="status-pill ${p.status}">${p.label}</span>
+    </div>`).join('');
+
+  // Goals
+  const g=document.getElementById('dash-goals');
+  const goals=[
+    {label:'20 IG posts',cur:14,max:20,cls:'fill-pink',icon:'ti-brand-instagram',gi:'gi-pink'},
+    {label:'8 YT videos',cur:5,max:8,cls:'fill-nude',icon:'ti-brand-youtube',gi:'gi-nude'},
+    {label:'100k followers',cur:84,max:100,cls:'fill-pink',icon:'ti-users',gi:'gi-pink'},
+    {label:'7% engagement',cur:6.2,max:7,cls:'fill-nude',icon:'ti-heart',gi:'gi-nude'},
+    {label:'Clear 15 ideas',cur:9,max:15,cls:'fill-pink',icon:'ti-bulb',gi:'gi-pink'},
+  ];
+  g.innerHTML=goals.map(gl=>`
+    <div class="goal-item">
+      <div class="goal-icon ${gl.gi}"><i class="ti ${gl.icon}" style="font-size:14px"></i></div>
+      <div class="goal-label">${gl.label}</div>
+      <div class="goal-pct">${gl.cur}/${gl.max}</div>
+      <div class="pbar-wrap"><div class="pbar-fill ${gl.cls}" style="width:${Math.round((gl.cur/gl.max)*100)}%"></div></div>
+    </div>`).join('');
+})();
+
+/* ── BUILD CALENDAR ── */
+(function buildCal(){
+  const grid=document.getElementById('cal-grid');
+  const offset=6; // June 1 2025 = Sunday → 6 slots before Mon start
+  for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='cal-cell empty';grid.appendChild(e)}
+  for(let d=1;d<=30;d++){
+    const cell=document.createElement('div');
+    const isToday=d===2;
+    cell.className='cal-cell'+(isToday?' today':'');
+    const pills=(CAL_DATA[d]||[]).map(p=>`<span class="cal-pill ${p.cls}">${p.t}</span>`).join('');
+    cell.innerHTML=`<div class="cal-dn">${d}</div>${pills}`;
+    grid.appendChild(cell);
+  }
+})();
+
+/* ── BUILD IDEAS ── */
+function renderIdeas(filter='all'){
+  const grid=document.getElementById('idea-grid');
+  const filtered=IDEAS.filter(i=>{
+    if(filter==='ig')return i.p==='ig';
+    if(filter==='yt')return i.p==='yt';
+    if(filter==='saved')return i.saved;
+    return true;
+  }).sort((a,b)=>b.score-a.score);
+  grid.innerHTML=filtered.map(i=>`
+    <div class="idea-card ${i.p==='ig'?'idea-ig':'idea-yt'}" onclick="toggleSave(this,'${i.t.slice(0,20)}')">
+      <div class="idea-header">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <span class="tag ${i.p==='ig'?'tag-ig':'tag-yt'}">${i.p==='ig'?'Instagram':'YouTube'}</span>
+          <span class="tag tag-type">${i.type}</span>
+          ${i.saved?'<span class="tag tag-saved">♡ Saved</span>':''}
+        </div>
+        <div class="idea-score">${i.score}</div>
+      </div>
+      <div class="idea-title">${i.t}</div>
+      <div class="idea-meta" style="font-size:11px;color:var(--text-light)">
+        <i class="ti ti-star-filled" style="font-size:12px;color:var(--pink-300)"></i>
+        Virality score — click to save/unsave
+      </div>
+    </div>`).join('');
+}
+
+function filterIdeas(f,btn){
+  document.querySelectorAll('#view-ideas .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderIdeas(f);
+}
+
+function toggleSave(el,key){
+  const idea=IDEAS.find(i=>i.t.startsWith(key));
+  if(idea){idea.saved=!idea.saved;const activeTab=document.querySelector('#view-ideas .tab.active');renderIdeas(activeTab?.onclick?.toString().match(/'(\w+)'/)?.[1]||'all');}
+}
+renderIdeas();
+
+/* ── BUILD TRACKER ── */
+function renderTracker(filter='all'){
+  const list=document.getElementById('tracker-list');
+  const filtered=POSTS.filter(p=>{
+    if(filter==='ig')return p.plat==='ig';
+    if(filter==='yt')return p.plat==='yt';
+    if(filter==='draft')return p.status==='s-draft'||p.status==='s-idea';
+    if(filter==='live')return p.status==='s-live';
+    return true;
+  });
+  list.innerHTML=filtered.map(p=>`
+    <div class="tracker-row">
+      <div class="tracker-thumb ${p.plat==='ig'?'thumb-ig':'thumb-yt'}">${p.thumb}</div>
+      <div class="tracker-info">
+        <div class="tracker-title">${p.title}</div>
+        <div class="tracker-sub">${p.plat==='ig'?'<span class="plat-ig" style="font-size:10px"><i class=\"ti ti-brand-instagram\" style=\"font-size:10px\"></i>Instagram</span>':'<span class="plat-yt" style="font-size:10px"><i class=\"ti ti-brand-youtube\" style=\"font-size:10px\"></i>YouTube</span>'} · ${p.date}</div>
+      </div>
+      <span class="status-pill ${p.status}">${p.label}</span>
+    </div>`).join('');
+}
+
+function filterTracker(f,btn){
+  document.querySelectorAll('#view-tracker .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderTracker(f);
+}
+renderTracker();
+
+/* ── BUILD GOALS ── */
+(function buildGoals(){
+  const ig=[
+    {label:'Monthly posts',cur:14,max:20,icon:'ti-file-text',gi:'gi-pink',cls:'fill-pink'},
+    {label:'Avg engagement (target 7%)',cur:6.2,max:7,icon:'ti-heart',gi:'gi-pink',cls:'fill-pink'},
+    {label:'Stories per week',cur:4,max:7,icon:'ti-chart-dots',gi:'gi-pink',cls:'fill-pink'},
+    {label:'Reels produced',cur:8,max:12,icon:'ti-player-play',gi:'gi-pink',cls:'fill-pink'},
+    {label:'Collaborations',cur:1,max:3,icon:'ti-users',gi:'gi-pink',cls:'fill-pink'},
+  ];
+  const yt=[
+    {label:'Videos published',cur:5,max:8,icon:'ti-brand-youtube',gi:'gi-nude',cls:'fill-nude'},
+    {label:'Avg watch time (min)',cur:7.4,max:10,icon:'ti-clock',gi:'gi-nude',cls:'fill-nude'},
+    {label:'Subs gained',cur:1100,max:1500,icon:'ti-bell',gi:'gi-nude',cls:'fill-nude'},
+    {label:'Videos scripted',cur:7,max:8,icon:'ti-pencil',gi:'gi-nude',cls:'fill-nude'},
+    {label:'Shorts posted',cur:3,max:6,icon:'ti-device-mobile',gi:'gi-nude',cls:'fill-nude'},
+  ];
+  const goalHTML=g=>`
+    <div class="goal-item">
+      <div class="goal-icon ${g.gi}"><i class="ti ${g.icon}" style="font-size:14px"></i></div>
+      <div class="goal-label">${g.label}</div>
+      <div class="goal-pct">${g.cur}/${g.max}</div>
+      <div class="pbar-wrap" style="width:90px"><div class="pbar-fill ${g.cls}" style="width:${Math.round((g.cur/g.max)*100)}%"></div></div>
+    </div>`;
+  document.getElementById('ig-goals').innerHTML=ig.map(goalHTML).join('');
+  document.getElementById('yt-goals').innerHTML=yt.map(goalHTML).join('');
+
+  const milestones=[
+    {label:'10k Instagram followers achieved',done:true,val:'Feb 2025 🎉'},
+    {label:'First brand sponsorship deal',done:true,val:'Mar 2025 🎉'},
+    {label:'50k total cross-platform reach',done:true,val:'Apr 2025 🎉'},
+    {label:'100k Instagram followers',done:false,val:'84% — almost!'},
+    {label:'YouTube Silver Play Button (100k subs)',done:false,val:'62k / 100k'},
+    {label:'$1k monthly creator revenue',done:false,val:'On track for Aug'},
+  ];
+  document.getElementById('milestones').innerHTML=milestones.map(m=>`
+    <div class="milestone-row">
+      <div class="m-check ${m.done?'m-done':'m-todo'}">${m.done?'✓':'○'}</div>
+      <div style="flex:1;font-size:13.5px;font-weight:500;color:${m.done?'var(--text-light)':'var(--text-dark)'};text-decoration:${m.done?'line-through':'none'}">${m.label}</div>
+      <div style="font-size:11.5px;color:${m.done?'var(--pink-400)':'var(--caramel)'};font-weight:600;white-space:nowrap">${m.val}</div>
+    </div>`).join('');
+})();
+
+/* ── CHARTS ── */
+let chartsBuilt=false;
+const PINK='#e85d84',NUDE='#c4906e',BLUSH='#e8c4cf',MAUVE='#c9a0b4',ROSE='#f285a3';
+const TICK={color:'#b8968b',font:{size:10,family:'Plus Jakarta Sans'}};
+const GRID={color:'rgba(240,221,213,.45)'};
+
+function buildAnalyticsCharts(){
+  if(chartsBuilt)return; chartsBuilt=true;
+
+  // Dash chart
+  new Chart(document.getElementById('dashChart'),{
+    type:'line',
+    data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      datasets:[{label:'Engagement %',data:[4.1,5.8,6.2,4.9,7.1,6.8,6.2],
+        borderColor:PINK,backgroundColor:PINK+'18',fill:true,tension:.45,
+        pointBackgroundColor:PINK,pointRadius:4,pointBorderWidth:0,borderWidth:2.5}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{grid:GRID,ticks:{...TICK,callback:v=>v+'%'},border:{dash:[4,4]}},
+        x:{grid:{display:false},ticks:TICK}}}
+  });
+
+  // Reach
+  new Chart(document.getElementById('reachChart'),{
+    type:'bar',
+    data:{labels:['Week 1','Week 2','Week 3','Week 4'],
+      datasets:[
+        {label:'Instagram',data:[52000,61000,55000,52000],backgroundColor:PINK+'cc',borderRadius:7,borderSkipped:false},
+        {label:'YouTube',data:[44000,50000,51000,47000],backgroundColor:NUDE+'cc',borderRadius:7,borderSkipped:false}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,labels:{color:'#7a5c5c',font:{size:11},boxWidth:10,padding:12}}},
+      scales:{y:{grid:GRID,ticks:{...TICK,callback:v=>(v/1000)+'k'},border:{dash:[4,4]}},
+        x:{grid:{display:false},ticks:TICK}}}
+  });
+
+  // Mix donut
+  new Chart(document.getElementById('mixChart'),{
+    type:'doughnut',
+    data:{labels:['Reels','Long-form','Carousels','Shorts'],
+      datasets:[{data:[40,28,20,12],backgroundColor:[PINK,NUDE,BLUSH,MAUVE],borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'66%',
+      plugins:{legend:{display:true,position:'right',
+        labels:{color:'#7a5c5c',font:{size:11},boxWidth:10,padding:10}}}}
+  });
+
+  // Frequency
+  new Chart(document.getElementById('freqChart'),{
+    type:'bar',
+    data:{labels:['Wk1','Wk2','Wk3','Wk4','Wk5','Wk6','Wk7','Wk8'],
+      datasets:[{label:'Posts',data:[3,5,4,6,7,5,8,6],
+        backgroundColor:BLUSH+'dd',borderRadius:7,borderSkipped:false,
+        hoverBackgroundColor:PINK}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{grid:GRID,ticks:{...TICK},max:10,border:{dash:[4,4]}},
+        x:{grid:{display:false},ticks:{...TICK,autoSkip:false}}}}
+  });
+
+  // Engagement trend
+  new Chart(document.getElementById('engChart'),{
+    type:'line',
+    data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],
+      datasets:[
+        {label:'Instagram',data:[4.2,5.1,5.6,6.0,6.5,6.2],
+          borderColor:PINK,tension:.45,pointBackgroundColor:PINK,pointRadius:4,borderWidth:2.5},
+        {label:'YouTube',data:[3.1,3.8,4.2,5.0,5.4,5.1],
+          borderColor:NUDE,tension:.45,pointBackgroundColor:NUDE,pointRadius:4,borderWidth:2.5,borderDash:[5,4]}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,labels:{color:'#7a5c5c',font:{size:11},boxWidth:10}}},
+      scales:{y:{grid:GRID,ticks:{...TICK,callback:v=>v+'%'},border:{dash:[4,4]}},
+        x:{grid:{display:false},ticks:TICK}}}
+  });
+}
+buildAnalyticsCharts();
+
+/* ── MODAL ── */
+function openModal(){document.getElementById('modal').style.display='flex'}
+function closeModal(){
+  document.getElementById('modal').style.display='none';
+  document.getElementById('idea-title-input').value='';
+  document.getElementById('idea-notes-input').value='';
+}
+function saveIdea(){
+  const title=document.getElementById('idea-title-input').value.trim();
+  if(!title)return;
+  IDEAS.unshift({
+    t:title,
+    p:document.getElementById('idea-plat-input').value,
+    type:document.getElementById('idea-type-input').value,
+    score:Math.floor(Math.random()*30)+60,
+    saved:true
+  });
+  closeModal();
+  showView('ideas',null);
+  renderIdeas('all');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+</script>
+</body>
+</html>
